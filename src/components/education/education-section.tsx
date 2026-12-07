@@ -1,121 +1,89 @@
 "use client";
 
-import { motion } from "framer-motion";
-import { GraduationCap, Award, Calendar } from "lucide-react";
+import { HoverIcon } from "@/components/icons/hover-icons";
+import { GsapReveal } from "@/components/motion/gsap-reveal";
+import { Badge } from "@/components/ui/badge";
 
 interface EducationRecord {
-    id: string;
-    level: string;
-    org: string;
-    date: string;
-    grade: string;
-    details: string[];
+  id: string;
+  level: string;
+  org: string;
+  date: string;
+  grade: string;
+  details: string[];
 }
 
 const records: EducationRecord[] = [
-    {
-        id: "rec-01",
-        level: "B.Tech – CSE (AI & ML)",
-        org: "Sreenidhi Institute of Science and Technology (SNIST)",
-        date: "2023 — Present",
-        grade: "9.64 CGPA",
-        details: ["Artificial Intelligence", "Software engineering", "Machine Learning", "Data structures"]
-    },
-    {
-        id: "rec-02",
-        level: "Intermediate (MPC)",
-        org: "Sri Chaitanya Junior College",
-        date: "2022",
-        grade: "9.89",
-        details: ["Mathematics", "Physics", "Chemistry"]
-    },
-    {
-        id: "rec-03",
-        level: "Secondary School (SSC)",
-        org: "Jyothi IIT Academy",
-        date: "2020",
-        grade: "10.0 GPA",
-        details: ["Strong foundation in sciences", "Mathematics"]
-    }
+  {
+    id: "rec-01",
+    level: "B.Tech – CSE (AI & ML)",
+    org: "Sreenidhi Institute of Science and Technology (SNIST)",
+    date: "2023 — Present",
+    grade: "9.64 CGPA",
+    details: ["Artificial Intelligence", "Software engineering", "Machine Learning", "Data structures"],
+  },
+  {
+    id: "rec-02",
+    level: "Intermediate (MPC)",
+    org: "Sri Chaitanya Junior College",
+    date: "2022",
+    grade: "9.89",
+    details: ["Mathematics", "Physics", "Chemistry"],
+  },
+  {
+    id: "rec-03",
+    level: "Secondary School (SSC)",
+    org: "Jyothi IIT Academy",
+    date: "2020",
+    grade: "10.0 GPA",
+    details: ["Strong foundation in sciences", "Mathematics"],
+  },
 ];
 
 export function EducationSection() {
-    return (
-        <section id="education" className="relative overflow-hidden bg-[#020202] py-10 md:py-14 lg:py-16">
-            {/* Background Ambience */}
-            <div className="absolute inset-0 bg-[radial-gradient(circle_at_50%_0%,rgba(129,140,248,0.03),transparent_50%)]" />
+  return (
+    <section id="education" className="section-shell relative overflow-hidden bg-[#020202]">
+      <div className="absolute inset-0 bg-[radial-gradient(circle_at_50%_0%,rgba(129,140,248,0.03),transparent_50%)]" />
 
-            <div className="max-w-5xl mx-auto px-6 relative z-10 w-full">
-                {/* Header: Fixed Single View Style */}
-                <div className="mb-5 space-y-3 text-center">
-                    <motion.span
-                        initial={{ opacity: 0, y: 10 }}
-                        whileInView={{ opacity: 1, y: 0 }}
-                        className="text-[10px] font-mono text-indigo-400/60 uppercase tracking-[0.5em]"
-                    >
-                        Academic_Base
-                    </motion.span>
-                    <motion.h2
-                        initial={{ opacity: 0, y: 20 }}
-                        whileInView={{ opacity: 1, y: 0 }}
-                        className="text-5xl md:text-[6vw] font-black text-white tracking-tighter uppercase leading-none"
-                    >
-                        EDUCATION<span className="text-indigo-500 italic">.</span>
-                    </motion.h2>
+      <div className="relative z-10 mx-auto w-full max-w-5xl">
+        <GsapReveal className="mb-5 space-y-3 text-center">
+          <span className="font-mono text-[10px] uppercase tracking-[0.5em] text-indigo-400/60">Academic_Base</span>
+          <h2 className="text-5xl font-black uppercase leading-none tracking-tighter text-white md:text-[6vw]">
+            EDUCATION<span className="italic text-indigo-500">.</span>
+          </h2>
+        </GsapReveal>
+
+        <div className="space-y-4">
+          {records.map((item, index) => (
+            <GsapReveal key={item.id} delay={index * 0.08}>
+              <div className="flex flex-col items-center">
+                <div className="mb-3 flex items-center gap-4 font-mono text-[10px] uppercase tracking-[0.4em] text-indigo-400 sm:gap-6">
+                  <div className="hidden h-px w-12 bg-white/5 sm:block" />
+                  {item.date}
+                  <div className="hidden h-px w-12 bg-white/5 sm:block" />
                 </div>
-
-                {/* High-Density Timeline Array */}
-                <div className="relative">
-
-                    <div className="space-y-4 relative">
-                        {records.map((item, index) => (
-                            <div key={item.id} className="relative">
-
-                                <motion.div
-                                    initial={{ opacity: 0 }}
-                                    whileInView={{ opacity: 1 }}
-                                    viewport={{ once: true }}
-                                    transition={{ delay: index * 0.1 }}
-                                    className="flex flex-col items-center"
-                                >
-                                    {/* Date Range Overlay */}
-                                    <div className="flex items-center gap-6 text-[10px] font-mono text-indigo-400 uppercase tracking-[0.4em] mb-3">
-                                        <div className="w-12 h-px bg-white/5" />
-                                        {item.date}
-                                        <div className="w-12 h-px bg-white/5" />
-                                    </div>
-
-                                    {/* High-Density Dossier Card */}
-                                    <div className="w-full max-w-2xl glass p-5 rounded-[2.5rem] border-white/10 flex items-center gap-4 hover:border-indigo-400/30 transition-all duration-700 group hover:bg-white/[0.02] relative">
-                                        {/* Left Visual ID */}
-                                        <div className="w-16 h-16 rounded-2xl bg-indigo-500/10 border border-white/20 flex items-center justify-center text-indigo-400 group-hover:bg-indigo-400 group-hover:text-black transition-all duration-500 relative overflow-hidden">
-                                            <div className="absolute inset-0 border border-white/5 rounded-2xl pointer-events-none" />
-                                            <GraduationCap className="w-8 h-8" />
-                                        </div>
-
-                                        {/* Content Stream */}
-                                        <div className="flex-1 space-y-2">
-                                            <h3 className="text-xl md:text-2xl font-black text-white uppercase tracking-tighter leading-tight drop-shadow-md">
-                                                {item.level}
-                                            </h3>
-                                            <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-sm">
-                                                <p className="font-bold text-white/30 italic uppercase tracking-wider">{item.org}</p>
-                                                <div className="w-1 h-1 rounded-full bg-white/20" />
-                                                <div className="flex items-center gap-2">
-                                                    <Award className="w-3.5 h-3.5 text-indigo-400/40" />
-                                                    <span className="font-mono text-indigo-400/80 font-black tracking-widest uppercase">
-                                                        {item.grade}
-                                                    </span>
-                                                </div>
-                                            </div>
-                                        </div>
-                                    </div>
-                                </motion.div>
-                            </div>
-                        ))}
-                    </div>
-                </div>
-            </div>
-        </section>
-    );
+                <article className="group relative flex w-full max-w-2xl flex-col items-start gap-4 rounded-[1.75rem] border-white/10 p-4 glass transition-colors hover:border-indigo-400/30 hover:bg-white/[0.02] sm:flex-row sm:items-center sm:rounded-[2.5rem] sm:p-5 md:gap-4">
+                  <div className="relative flex size-14 shrink-0 items-center justify-center overflow-hidden rounded-2xl border border-white/20 bg-indigo-500/10 text-indigo-400 transition-colors group-hover:bg-indigo-400 group-hover:text-black sm:size-16">
+                    <HoverIcon name="book" size={28} />
+                  </div>
+                  <div className="min-w-0 flex-1 space-y-2">
+                    <h3 className="text-xl font-black uppercase leading-tight tracking-tighter text-white md:text-2xl">
+                      {item.level}
+                    </h3>
+                    <p className="font-bold uppercase italic tracking-wider text-white/30">{item.org}</p>
+                    <Badge
+                      variant="outline"
+                      className="border-indigo-400/20 bg-indigo-400/10 font-mono text-[10px] font-black uppercase tracking-widest text-indigo-300"
+                    >
+                      {item.grade}
+                    </Badge>
+                  </div>
+                </article>
+              </div>
+            </GsapReveal>
+          ))}
+        </div>
+      </div>
+    </section>
+  );
 }

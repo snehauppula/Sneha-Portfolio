@@ -4,150 +4,100 @@ import { motion, AnimatePresence } from "framer-motion";
 import { usePathname } from "next/navigation";
 import Link from "next/link";
 import { useState, useEffect } from "react";
+import { springSoft } from "@/lib/motion";
 
 export function BrandLogo() {
-    const pathname = usePathname();
-    const [isHeroVisible, setIsHeroVisible] = useState(true);
-    const isHomePage = pathname === "/";
+  const pathname = usePathname();
+  const [isHeroVisible, setIsHeroVisible] = useState(true);
+  const isHomePage = pathname === "/";
 
-    useEffect(() => {
-        if (!isHomePage) return;
+  useEffect(() => {
+    if (!isHomePage) return;
+    const hero = document.getElementById("hero");
+    if (!hero) return;
+    const observer = new IntersectionObserver(([entry]) => {
+      setIsHeroVisible(entry.isIntersecting);
+    }, { threshold: 0.1 });
+    observer.observe(hero);
+    return () => observer.disconnect();
+  }, [isHomePage]);
 
-        // Use IntersectionObserver to detect if we are in the hero section
-        const hero = document.getElementById('hero');
-        if (!hero) return;
+  const showTagline = isHomePage && isHeroVisible;
 
-        const observer = new IntersectionObserver(
-            ([entry]) => {
-                setIsHeroVisible(entry.isIntersecting);
-            },
-            { threshold: 0.1 } // Hide earlier if needed
-        );
+  return (
+    <motion.div
+      initial={{ opacity: 0, y: -12 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={springSoft}
+      className="pointer-events-none fixed top-3 left-3 z-[100] sm:top-5 sm:left-5 lg:top-8 lg:left-8"
+    >
+      <Link
+        href="/"
+        className="pointer-events-auto block max-w-[min(72vw,16rem)] rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+      >
+        <motion.div className="group flex items-center gap-2.5 sm:gap-3 md:gap-4" whileHover="hover">
+          <div className="relative flex size-9 items-center justify-center sm:size-10 md:size-12">
+            <svg
+              viewBox="0 0 100 100"
+              className="absolute inset-0 h-full w-full text-primary/40 transition-colors duration-500 group-hover:text-primary"
+            >
+              <motion.path
+                d="M 20 20 L 80 20 L 80 80 L 20 80 Z"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="1"
+                initial={{ pathLength: 0 }}
+                animate={{ pathLength: 1 }}
+                transition={{ duration: 2, ease: "easeInOut" }}
+              />
+              <motion.circle
+                cx="50"
+                cy="50"
+                r="45"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="0.5"
+                strokeDasharray="4 4"
+                animate={{ rotate: 360 }}
+                transition={{ duration: 20, repeat: Infinity, ease: "linear" }}
+              />
+            </svg>
+            <div className="relative z-10 font-sans text-xl font-black tracking-tighter text-white transition-colors duration-500 group-hover:text-primary">
+              <span className="relative">
+                S
+                <motion.span
+                  className="absolute -right-1.5 -bottom-0.5 size-1.5 rounded-full bg-primary shadow-[0_0_10px_rgba(168,85,247,0.8)]"
+                  animate={{ scale: [1, 1.5, 1] }}
+                  transition={{ duration: 2, repeat: Infinity }}
+                />
+              </span>
+            </div>
+          </div>
 
-        observer.observe(hero);
-        return () => observer.disconnect();
-    }, [isHomePage]);
-
-    const showTagline = isHomePage && isHeroVisible;
-
-    return (
-        <motion.div
-            initial={{ opacity: 0, y: -20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 1, ease: [0.16, 1, 0.3, 1] }}
-            className="fixed top-8 left-8 z-[100] pointer-events-auto"
-        >
-            <Link href="/" className="block focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-background rounded-lg">
+          <div className="flex min-w-0 flex-col">
+            <motion.p
+              className="origin-left truncate font-sans text-lg font-black uppercase tracking-[-0.05em] leading-none text-white"
+              variants={{ hover: { scale: 1.04, transition: springSoft } }}
+            >
+              Sneha <span className="italic text-primary">Uppula</span>
+            </motion.p>
+            <AnimatePresence>
+              {showTagline && (
                 <motion.div
-                    className="flex items-center gap-4 group cursor-pointer"
-                    whileHover="hover"
+                  initial={{ opacity: 0, height: 0 }}
+                  animate={{ opacity: 0.8, height: "auto" }}
+                  exit={{ opacity: 0, height: 0 }}
+                  className="hidden overflow-hidden sm:flex sm:flex-col"
                 >
-                {/* Neural Sigil Core */}
-                <div className="relative w-12 h-12 flex items-center justify-center">
-                    {/* Background Geometric Sigil */}
-                    <svg
-                        viewBox="0 0 100 100"
-                        className="absolute inset-0 w-full h-full text-primary/40 group-hover:text-primary transition-colors duration-500"
-                    >
-                        <motion.path
-                            d="M 20 20 L 80 20 L 80 80 L 20 80 Z"
-                            fill="none"
-                            stroke="currentColor"
-                            strokeWidth="1"
-                            initial={{ pathLength: 0 }}
-                            animate={{ pathLength: 1 }}
-                            transition={{ duration: 2, ease: "easeInOut" }}
-                        />
-                        <motion.circle
-                            cx="50"
-                            cy="50"
-                            r="45"
-                            fill="none"
-                            stroke="currentColor"
-                            strokeWidth="0.5"
-                            strokeDasharray="4 4"
-                            animate={{ rotate: 360 }}
-                            transition={{ duration: 20, repeat: Infinity, ease: "linear" }}
-                        />
-                    </svg>
-
-                    {/* Monogram Glyph */}
-                    <div className="relative z-10 font-sans text-xl font-black text-white group-hover:text-primary transition-colors duration-500 tracking-tighter">
-                        <span className="relative">
-                            S
-                            <motion.span
-                                className="absolute -right-1.5 -bottom-0.5 w-1.5 h-1.5 bg-primary rounded-full shadow-[0_0_10px_rgba(168,85,247,0.8)]"
-                                animate={{ scale: [1, 1.5, 1] }}
-                                transition={{ duration: 2, repeat: Infinity }}
-                            />
-                        </span>
-                    </div>
-
-                    {/* Orbiting Nodes */}
-                    {[0, 120, 240].map((angle, i) => (
-                        <motion.div
-                            key={i}
-                            className="absolute w-1 h-1 bg-primary/60 rounded-full"
-                            animate={{
-                                rotate: [angle, angle + 360],
-                                scale: [1, 1.2, 1],
-                            }}
-                            transition={{
-                                rotate: { duration: 10 + i * 2, repeat: Infinity, ease: "linear" },
-                                scale: { duration: 2, repeat: Infinity, ease: "easeInOut" }
-                            }}
-                            style={{
-                                transformOrigin: '24px 24px',
-                                left: '50%',
-                                top: '50%',
-                                marginLeft: '-0.5px',
-                                marginTop: '-0.5px',
-                            }}
-                        />
-                    ))}
-                </div>
-
-                {/* Typography: Sneha Uppula */}
-                <div className="flex flex-col">
-                    <div className="overflow-hidden">
-                        <motion.h1
-                            className="text-lg font-sans font-black tracking-[-0.05em] uppercase leading-none text-white origin-left"
-                            variants={{
-                                hover: { scale: 1.05, transition: { duration: 0.4 } }
-                            }}
-                        >
-                            Sneha <span className="text-primary italic">Uppula</span>
-                        </motion.h1>
-                    </div>
-                    <AnimatePresence>
-                        {showTagline && (
-                            <motion.div
-                                initial={{ opacity: 0, height: 0 }}
-                                animate={{ opacity: 0.8, height: "auto" }}
-                                exit={{ opacity: 0, height: 0 }}
-                                transition={{ duration: 0.5, ease: "circOut" }}
-                                className="flex flex-col overflow-hidden"
-                            >
-                                <div className="flex items-center gap-2 mt-2 blur-[0.2px]">
-                                    <span className="text-[8px] font-mono tracking-[0.3em] uppercase text-primary font-black">
-                                        AI_Software_Data
-                                    </span>
-                                    <div className="h-px flex-1 bg-primary/30" />
-                                </div>
-
-                                {/* Data Stream Decoration */}
-                                <motion.div
-                                    className="h-0.5 bg-gradient-to-r from-primary to-transparent mt-1"
-                                    initial={{ width: 0 }}
-                                    animate={{ width: "100%" }}
-                                    transition={{ duration: 1.5, delay: 0.5 }}
-                                />
-                            </motion.div>
-                        )}
-                    </AnimatePresence>
-                </div>
-            </motion.div>
-            </Link>
+                  <span className="mt-1 font-mono text-[8px] font-black uppercase tracking-[0.3em] text-primary">
+                    AI_Software_Data
+                  </span>
+                </motion.div>
+              )}
+            </AnimatePresence>
+          </div>
         </motion.div>
-    );
+      </Link>
+    </motion.div>
+  );
 }

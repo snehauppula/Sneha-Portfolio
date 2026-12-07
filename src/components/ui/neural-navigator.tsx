@@ -1,198 +1,190 @@
 "use client";
 
-import { motion, AnimatePresence, useSpring, useMotionValue } from "framer-motion";
-import { useState, useEffect } from "react";
-import { usePathname } from "next/navigation";
-import { Terminal, User, Cpu, Database, Send, History, GraduationCap } from "lucide-react";
-import { useLenis } from "lenis/react";
+import { HoverIcon, type HoverIconName } from "@/components/icons/hover-icons";
+import { Magnetic } from "@/components/motion/magnetic";
 import { lenisAnchorScrollOpts } from "@/components/providers/smooth-scroll";
+import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
+import { springSoft } from "@/lib/motion";
+import { AnimatePresence, motion, useMotionValue, useSpring } from "framer-motion";
+import { useLenis } from "lenis/react";
+import { usePathname } from "next/navigation";
+import { useEffect, useState } from "react";
 
-const navItems = [
-    { id: "hero", label: "00 // IDENT", icon: <Terminal className="w-4 h-4" /> },
-    { id: "about", label: "01 // ABOUT", icon: <User className="w-4 h-4" /> },
-    { id: "experience", label: "02 // EXPERIENCES", icon: <History className="w-4 h-4" /> },
-    { id: "skills", label: "03 // SKILLS", icon: <Database className="w-4 h-4" /> },
-    { id: "projects", label: "04 // PROJECTS", icon: <Cpu className="w-4 h-4" /> },
-    { id: "education", label: "05 // EDUCATION", icon: <GraduationCap className="w-4 h-4" /> },
-    { id: "contact", label: "06 // SYNC", icon: <Send className="w-4 h-4" /> },
+const navItems: { id: string; label: string; short: string; icon: HoverIconName }[] = [
+  { id: "hero", label: "Ident", short: "Home", icon: "terminal" },
+  { id: "about", label: "About", short: "About", icon: "user" },
+  { id: "experience", label: "Experiences", short: "Exp", icon: "history" },
+  { id: "skills", label: "Skills", short: "Skills", icon: "sparkles" },
+  { id: "projects", label: "Projects", short: "Build", icon: "cpu" },
+  { id: "education", label: "Education", short: "Edu", icon: "book" },
+  { id: "contact", label: "Sync", short: "Sync", icon: "send" },
 ];
 
-function NavButton({ item, isActive, isHovered, onHover, onLeave }: any) {
-    const mouseX = useMotionValue(0);
-    const mouseY = useMotionValue(0);
+function scrollToSection(id: string, lenis: ReturnType<typeof useLenis>) {
+  if (lenis) {
+    lenis.scrollTo(`#${id}`, lenisAnchorScrollOpts);
+  } else {
+    document.getElementById(id)?.scrollIntoView({ behavior: "smooth" });
+  }
+}
 
-    const springConfig = { damping: 22, stiffness: 130, mass: 0.45 };
-    const x = useSpring(mouseX, springConfig);
-    const y = useSpring(mouseY, springConfig);
+function DesktopNavButton({
+  item,
+  isActive,
+  isHovered,
+  onHover,
+  onLeave,
+}: {
+  item: (typeof navItems)[number];
+  isActive: boolean;
+  isHovered: boolean;
+  onHover: (id: string) => void;
+  onLeave: () => void;
+}) {
+  const mouseX = useMotionValue(0);
+  const mouseY = useMotionValue(0);
+  const x = useSpring(mouseX, { damping: 22, stiffness: 130, mass: 0.45 });
+  const y = useSpring(mouseY, { damping: 22, stiffness: 130, mass: 0.45 });
+  const lenis = useLenis();
 
-    const handleMouseMove = (e: React.MouseEvent) => {
+  return (
+    <div
+      className="group relative flex items-center justify-end"
+      onMouseEnter={() => onHover(item.id)}
+      onMouseMove={(e) => {
         const rect = e.currentTarget.getBoundingClientRect();
-        const centerX = rect.left + rect.width / 2;
-        const centerY = rect.top + rect.height / 2;
-        mouseX.set((e.clientX - centerX) * 0.4);
-        mouseY.set((e.clientY - centerY) * 0.4);
-    };
-
-    const handleMouseLeave = () => {
+        mouseX.set((e.clientX - (rect.left + rect.width / 2)) * 0.4);
+        mouseY.set((e.clientY - (rect.top + rect.height / 2)) * 0.4);
+      }}
+      onMouseLeave={() => {
         mouseX.set(0);
         mouseY.set(0);
         onLeave();
-    };
+      }}
+    >
+      <AnimatePresence>
+        {isHovered && (
+          <motion.div
+            initial={{ opacity: 0, x: 10 }}
+            animate={{ opacity: 1, x: 0 }}
+            exit={{ opacity: 0, x: 10 }}
+            transition={springSoft}
+            className="pointer-events-none absolute right-14 z-[110] flex flex-col items-end rounded-xl border-primary/30 bg-black/40 px-4 py-2 glass shadow-2xl backdrop-blur-2xl md:px-5"
+          >
+            <span className="font-mono text-[8px] uppercase tracking-[0.4em] text-primary/80">Protocol</span>
+            <span className="whitespace-nowrap font-sans text-[10px] font-black tracking-[0.15em] text-white md:text-[12px]">
+              {item.label}
+            </span>
+          </motion.div>
+        )}
+      </AnimatePresence>
 
-    const lenis = useLenis();
-
-    const scrollToSection = (id: string) => {
-        if (lenis) {
-            lenis.scrollTo(`#${id}`, lenisAnchorScrollOpts);
-        } else {
-            const element = document.getElementById(id);
-            if (element) {
-                element.scrollIntoView({ behavior: "smooth" });
-            }
-        }
-    };
-
-    return (
-        <div
-            className="group relative flex items-center justify-end"
-            onMouseEnter={() => onHover(item.id)}
-            onMouseMove={handleMouseMove}
-            onMouseLeave={handleMouseLeave}
-        >
-            {/* Label / Tooltip */}
-            <AnimatePresence>
-                {isHovered && (
-                    <motion.div
-                        initial={{ opacity: 0, x: 10, filter: "blur(4px)" }}
-                        animate={{ opacity: 1, x: 0, filter: "blur(0px)" }}
-                        exit={{ opacity: 0, x: 10, filter: "blur(4px)" }}
-                        className="absolute right-14 px-3 md:px-5 py-2 glass rounded-xl border-primary/30 pointer-events-none flex flex-col items-end backdrop-blur-2xl bg-black/40 z-[110] shadow-2xl"
-                    >
-                        <span className="text-[8px] font-mono text-primary uppercase tracking-[0.4em] opacity-80">PROTOCOL_LINK</span>
-                        <span className="text-[10px] md:text-[12px] font-sans font-black text-white tracking-[0.15em] whitespace-nowrap">
-                            {item.label}
-                        </span>
-                        {isActive && (
-                            <motion.div
-                                layoutId="tooltip-line"
-                                className="h-0.5 w-full bg-primary mt-1.5 origin-right shadow-[0_0_10px_#a855f7]"
-                                initial={{ scaleX: 0 }}
-                                animate={{ scaleX: 1 }}
-                            />
-                        )}
-                    </motion.div>
-                )}
-            </AnimatePresence>
-
-            {/* Magnetic Button Container */}
-            <motion.button
-                type="button"
-                onClick={() => scrollToSection(item.id)}
-                style={{ x, y }}
-                aria-label={`Go to ${item.label}`}
-                className={`relative w-10 h-10 md:w-12 md:h-12 rounded-xl md:rounded-2xl flex items-center justify-center transition-all duration-300 ${isActive
-                    ? "bg-primary text-primary-foreground shadow-[0_0_40px_rgba(168,85,247,0.6)] border-transparent"
-                    : "glass text-white/30 border-white/5 hover:text-white group-hover:border-primary/20"
-                    } focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-background`}
-            >
-                <motion.div
-                    animate={isActive ? { scale: [1, 1.15, 1] } : {}}
-                    transition={{ duration: 2, repeat: Infinity }}
-                    className="z-10"
-                >
-                    {item.icon}
-                </motion.div>
-
-                {/* Internal Glow for Active */}
-                {isActive && (
-                    <motion.div
-                        layoutId="btn-active-glow"
-                        className="absolute inset-0 bg-primary/25 blur-2xl rounded-2xl -z-10"
-                    />
-                )}
-
-                {/* Border Hover Trace */}
-                <motion.div
-                    className="absolute inset-0 border border-primary/50 rounded-2xl opacity-0 group-hover:opacity-100 transition-opacity"
-                    initial={{ scale: 0.8 }}
-                    whileHover={{ scale: 1.15 }}
-                />
-            </motion.button>
-        </div>
-    );
+      <motion.button
+        type="button"
+        onClick={() => scrollToSection(item.id, lenis)}
+        style={{ x, y }}
+        aria-label={`Go to ${item.label}`}
+        aria-current={isActive ? "true" : undefined}
+        className={`relative flex size-10 items-center justify-center rounded-xl transition-colors md:size-12 md:rounded-2xl ${
+          isActive
+            ? "bg-primary text-primary-foreground shadow-[0_0_40px_rgba(168,85,247,0.6)]"
+            : "glass text-white/30 hover:text-white group-hover:border-primary/20"
+        }`}
+      >
+        <HoverIcon name={item.icon} size={16} />
+      </motion.button>
+    </div>
+  );
 }
 
 export function NeuralNavigator() {
-    const pathname = usePathname();
-    const [activeSection, setActiveSection] = useState("hero");
-    const [hoveredItem, setHoveredItem] = useState<string | null>(null);
-    const isHome = pathname === "/";
+  const pathname = usePathname();
+  const [activeSection, setActiveSection] = useState("hero");
+  const [hoveredItem, setHoveredItem] = useState<string | null>(null);
+  const isHome = pathname === "/";
+  const lenis = useLenis();
+  const activeIndex = navItems.findIndex((i) => i.id === activeSection);
+  const progressLineHeight = (Math.max(activeIndex, 0) / (navItems.length - 1)) * 100;
 
-    useEffect(() => {
-        if (!isHome) return;
-        const observer = new IntersectionObserver(
-            (entries) => {
-                entries.forEach((entry) => {
-                    if (entry.isIntersecting) {
-                        setActiveSection(entry.target.id);
-                    }
-                });
-            },
-            { threshold: 0.3 } // Lower threshold for fluid single-page flow
-        );
-
-        navItems.forEach((item) => {
-            const el = document.getElementById(item.id);
-            if (el) observer.observe(el);
+  useEffect(() => {
+    if (!isHome) return;
+    const observer = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) setActiveSection(entry.target.id);
         });
-
-        return () => observer.disconnect();
-    }, [isHome]);
-
-    const activeIndex = navItems.findIndex(i => i.id === activeSection);
-    const progressLineHeight = (activeIndex / (navItems.length - 1)) * 100;
-
-    if (!isHome) return null;
-
-    return (
-        <div className="fixed right-4 md:right-8 lg:right-12 top-1/2 -translate-y-1/2 z-[100] hidden lg:flex flex-col gap-6 md:gap-8 lg:gap-10 py-12">
-            {navItems.map((item) => (
-                <NavButton
-                    key={item.id}
-                    item={item}
-                    isActive={activeSection === item.id}
-                    isHovered={hoveredItem === item.id}
-                    onHover={setHoveredItem}
-                    onLeave={() => setHoveredItem(null)}
-                />
-            ))}
-
-            {/* Sidebar Visual Backbone */}
-            <div className="absolute top-12 bottom-12 right-[19px] md:right-[23px] w-[2px] bg-white/[0.03] -z-20 rounded-full">
-                {/* Active Progress Segment */}
-                <motion.div
-                    className="absolute top-0 w-full bg-gradient-to-b from-primary via-primary to-transparent shadow-[0_0_20px_rgba(168,85,247,0.6)] rounded-full"
-                    animate={{
-                        height: `${progressLineHeight}%`
-                    }}
-                    transition={{ type: "spring", damping: 25, stiffness: 120 }}
-                />
-
-                {/* Terminal Connection Nodes (Small ticks) */}
-                {navItems.map((_, i) => (
-                    <div
-                        key={i}
-                        className={`absolute w-1.5 h-1.5 md:w-2 md:h-2 right-[-2.5px] md:right-[-3px] rounded-full border border-white/10 ${i <= activeIndex ? 'bg-primary border-primary shadow-[0_0_15px_rgba(168,85,247,0.7)]' : 'bg-background'
-                            } transition-all duration-700`}
-                        style={{ top: `${(i / (navItems.length - 1)) * 100}%` }}
-                    />
-                ))}
-            </div>
-
-            {/* Background Ambience */}
-            <div className="absolute inset-0 bg-background/20 backdrop-blur-xl -z-30 rounded-full blur-2xl opacity-0 group-hover:opacity-100 transition-opacity" />
-        </div>
+      },
+      { threshold: 0.3 },
     );
+    navItems.forEach((item) => {
+      const el = document.getElementById(item.id);
+      if (el) observer.observe(el);
+    });
+    return () => observer.disconnect();
+  }, [isHome]);
+
+  if (!isHome) return null;
+
+  return (
+    <>
+      <nav
+        aria-label="Section navigation"
+        className="fixed top-1/2 right-4 z-[100] hidden -translate-y-1/2 flex-col gap-6 py-12 lg:right-12 lg:flex xl:right-14"
+      >
+        {navItems.map((item) => (
+          <DesktopNavButton
+            key={item.id}
+            item={item}
+            isActive={activeSection === item.id}
+            isHovered={hoveredItem === item.id}
+            onHover={setHoveredItem}
+            onLeave={() => setHoveredItem(null)}
+          />
+        ))}
+        <div className="absolute top-12 right-[19px] -z-20 h-auto bottom-12 w-[2px] rounded-full bg-white/[0.03] md:right-[23px]">
+          <motion.div
+            className="absolute top-0 w-full rounded-full bg-gradient-to-b from-primary via-primary to-transparent shadow-[0_0_20px_rgba(168,85,247,0.6)]"
+            animate={{ height: `${progressLineHeight}%` }}
+            transition={{ type: "spring", damping: 25, stiffness: 120 }}
+          />
+        </div>
+      </nav>
+
+      <nav
+        aria-label="Mobile section navigation"
+        className="dock-enter fixed inset-x-3 bottom-3 z-[100] lg:hidden"
+      >
+        <div className="mx-auto flex max-w-lg items-center justify-between gap-0.5 rounded-2xl border border-white/10 bg-black/70 px-1.5 py-1.5 shadow-[0_12px_40px_-16px_rgba(0,0,0,0.8)] backdrop-blur-xl sm:px-2 sm:py-2 md:max-w-2xl">
+          {navItems.map((item) => {
+            const isActive = activeSection === item.id;
+            return (
+              <Tooltip key={item.id}>
+                <TooltipTrigger asChild>
+                  <Magnetic strength={0.18}>
+                    <button
+                      type="button"
+                      onClick={() => scrollToSection(item.id, lenis)}
+                      aria-label={item.label}
+                      aria-current={isActive ? "true" : undefined}
+                      className={`flex min-w-0 flex-1 flex-col items-center gap-0.5 rounded-xl px-1 py-1.5 transition-colors sm:py-2 ${
+                        isActive ? "bg-primary/20 text-primary" : "text-white/45 hover:text-white"
+                      }`}
+                    >
+                      <HoverIcon name={item.icon} size={16} />
+                      <span className="hidden truncate font-mono text-[8px] font-black uppercase tracking-wide sm:block">
+                        {item.short}
+                      </span>
+                    </button>
+                  </Magnetic>
+                </TooltipTrigger>
+                <TooltipContent side="top" className="font-mono text-[10px]">
+                  {item.label}
+                </TooltipContent>
+              </Tooltip>
+            );
+          })}
+        </div>
+      </nav>
+    </>
+  );
 }
-
-

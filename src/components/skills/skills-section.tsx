@@ -2,7 +2,7 @@
 
 import { motion, useReducedMotion } from "framer-motion";
 import { useMemo, useState, type CSSProperties } from "react";
-import { Sparkles } from "lucide-react";
+import { HoverIcon } from "@/components/icons/hover-icons";
 import {
   marqueeSkills,
   getSkillIconUrlCandidates,
@@ -105,7 +105,7 @@ function SkillsToolkitIntro({ reduceMotion }: { reduceMotion: boolean | null }) 
       </span>
       <div className="flex flex-col items-center gap-3">
         <span className="inline-flex items-center gap-2 font-mono text-[10px] uppercase tracking-[0.35em] text-primary/70">
-          <Sparkles className="h-3.5 w-3.5 shrink-0" aria-hidden />
+          <HoverIcon name="sparkles" size={14} />
           PROTO_CORE_v1.0
         </span>
         <h2 className="font-sans text-4xl font-black uppercase leading-[0.95] tracking-tighter text-white md:text-5xl lg:text-6xl">
@@ -170,7 +170,7 @@ export function SkillsSection() {
   return (
     <section
       id="skills"
-      className="relative overflow-hidden bg-[#020202] py-10 md:py-14 lg:py-16"
+      className="section-shell relative overflow-hidden bg-[#020202]"
     >
       <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_80%_60%_at_50%_20%,rgba(168,85,247,0.08),transparent_50%)]" />
       <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_60%_80%_at_80%_80%,rgba(168,85,247,0.05),transparent_50%)]" />

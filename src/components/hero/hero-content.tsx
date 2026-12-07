@@ -1,268 +1,218 @@
 "use client";
 
-import { motion, Variants, useMotionValue, useSpring, useReducedMotion } from "framer-motion";
-import { Download, LucideMousePointer2, User } from "lucide-react";
-import { heroSocialLinks } from "@/data/hero-social";
-import Image from "next/image";
-import { useRef, MouseEvent } from "react";
-import { useLenis } from "lenis/react";
+import { HoverIcon } from "@/components/icons/hover-icons";
+import { Magnetic } from "@/components/motion/magnetic";
+import { SplitHeading } from "@/components/motion/split-heading";
 import { lenisAnchorScrollOpts } from "@/components/providers/smooth-scroll";
+import { Button } from "@/components/ui/button";
+import { heroSocialLinks } from "@/data/hero-social";
+import { springSoft } from "@/lib/motion";
+import { motion, useMotionValue, useReducedMotion, useSpring } from "framer-motion";
+import { useLenis } from "lenis/react";
+import Image from "next/image";
+import { toast } from "sonner";
+import { MouseEvent, useRef } from "react";
 
-const textReveal: Variants = {
-    hidden: { opacity: 0, y: 20 },
-    visible: (i: number) => ({
-        opacity: 1,
-        y: 0,
-        transition: {
-            delay: i * 0.15,
-            duration: 0.6,
-            ease: [0.22, 1, 0.36, 1],
-        },
-    }),
-};
-
-const RESUME_DRIVE_FILE_ID = "1sQnWnu9epTTNHXjHyVJy6wY7DfGJdHcT";
-
-/** Opens Drive preview in a new tab and export-download in another (same gesture). */
-function openResumePreviewAndDownload() {
-    const preview = `https://drive.google.com/file/d/${RESUME_DRIVE_FILE_ID}/view?usp=drive_link`;
-    const download = `https://drive.google.com/uc?export=download&id=${RESUME_DRIVE_FILE_ID}`;
-    window.open(preview, "_blank", "noopener,noreferrer");
-    window.open(download, "_blank", "noopener,noreferrer");
-}
+const RESUME_HREF = "/Sneha-Resume.pdf";
 
 export function HeroContent() {
-    const containerRef = useRef<HTMLDivElement>(null);
-    const reduceMotion = useReducedMotion();
+  const containerRef = useRef<HTMLDivElement>(null);
+  const reduceMotion = useReducedMotion();
+  const mouseX = useMotionValue(0);
+  const mouseY = useMotionValue(0);
+  const springX = useSpring(mouseX, { damping: 25, stiffness: 150 });
+  const springY = useSpring(mouseY, { damping: 25, stiffness: 150 });
+  const lenis = useLenis();
 
-    // Parallax Motion Values
-    const mouseX = useMotionValue(0);
-    const mouseY = useMotionValue(0);
+  const handleMouseMove = (e: MouseEvent) => {
+    if (!containerRef.current || reduceMotion) return;
+    const rect = containerRef.current.getBoundingClientRect();
+    mouseX.set((e.clientX - (rect.left + rect.width / 2)) * 0.04);
+    mouseY.set((e.clientY - (rect.top + rect.height / 2)) * 0.04);
+  };
 
-    const springConfig = { damping: 25, stiffness: 150 };
-    const springX = useSpring(mouseX, springConfig);
-    const springY = useSpring(mouseY, springConfig);
+  const scrollTo = (id: string) => {
+    if (lenis) {
+      lenis.scrollTo(`#${id}`, lenisAnchorScrollOpts);
+    } else {
+      document.getElementById(id)?.scrollIntoView({ behavior: "smooth" });
+    }
+  };
 
-    const handleMouseMove = (e: MouseEvent) => {
-        if (!containerRef.current) return;
-        const rect = containerRef.current.getBoundingClientRect();
-        const centerX = rect.left + rect.width / 2;
-        const centerY = rect.top + rect.height / 2;
-        mouseX.set(e.clientX - centerX);
-        mouseY.set(e.clientY - centerY);
-    };
-
-    const handleMouseLeave = () => {
+  return (
+    <div
+      ref={containerRef}
+      onMouseMove={handleMouseMove}
+      onMouseLeave={() => {
         mouseX.set(0);
         mouseY.set(0);
-    };
-
-    const lenis = useLenis();
-
-    const scrollTo = (id: string) => {
-        if (lenis) {
-            lenis.scrollTo(`#${id}`, lenisAnchorScrollOpts);
-        } else {
-            const element = document.getElementById(id);
-            if (element) {
-                element.scrollIntoView({ behavior: "smooth" });
-            }
-        }
-    };
-
-    return (
-        <div
-            ref={containerRef}
-            onMouseMove={handleMouseMove}
-            onMouseLeave={handleMouseLeave}
-            id="hero"
-            className="relative flex min-h-[100svh] items-center justify-center overflow-hidden px-6 py-8 md:px-[6vw] md:py-12"
+      }}
+      id="hero"
+      className="relative flex min-h-[100svh] items-center justify-center overflow-hidden px-4 pb-28 pt-20 sm:px-6 sm:pb-28 sm:pt-24 md:px-[6vw] md:pb-24 md:pt-20 lg:py-12 lg:pb-12"
+    >
+      <div className="grid w-full max-w-7xl grid-cols-1 items-center gap-6 sm:gap-8 md:gap-10 lg:grid-cols-2 lg:gap-14">
+        <motion.div
+          initial={{ opacity: 0, y: 16 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={springSoft}
+          className="z-10 order-1 space-y-5 text-left sm:space-y-6 lg:order-1 lg:space-y-7 lg:pr-8"
         >
-            <div className="max-w-7xl w-full grid grid-cols-1 items-center gap-10 lg:grid-cols-2 lg:gap-14">
+          <span className="inline-block rounded-full border border-primary/20 bg-primary/5 px-4 py-2 font-mono text-xs uppercase tracking-[0.4em] text-primary backdrop-blur-sm sm:px-5">
+            AI · Software · Data
+          </span>
 
-                {/* Left Side: Storytelling & Action */}
-                <motion.div
-                    initial="hidden"
-                    animate="visible"
-                    className="z-10 order-2 space-y-8 text-left lg:order-1 lg:pr-8"
-                >
-                    <div className="space-y-5">
-                        <motion.div
-                            custom={0}
-                            variants={textReveal}
-                            className="inline-block"
-                        >
-                            <span className="px-5 py-2 rounded-full border border-primary/20 bg-primary/5 text-primary font-mono text-xs uppercase tracking-[0.4em] backdrop-blur-sm">
-                                AI · Software · Data
-                            </span>
-                        </motion.div>
+          <div className="space-y-2">
+            <SplitHeading
+              text="Meet Sneha."
+              className="select-none font-sans text-4xl font-bold tracking-tighter text-white md:text-7xl"
+            />
+            <h2 className="font-sans text-2xl font-medium uppercase tracking-tight text-white/90 md:text-4xl">
+              <span className="text-primary">AI</span>
+              <span className="text-white/30"> · </span>
+              Software
+              <span className="text-white/30"> · </span>
+              Data
+            </h2>
+          </div>
 
-                        <motion.div
-                            custom={1}
-                            variants={textReveal}
-                            className="space-y-2"
-                        >
-                            <h1 className="text-4xl md:text-7xl font-sans font-bold tracking-tighter text-white select-none">
-                                Meet <span className="text-glow text-primary">Sneha</span>.
-                            </h1>
-                            <h2 className="text-2xl md:text-4xl text-white/90 font-sans font-medium tracking-tight uppercase">
-                                <span className="text-primary">AI</span>
-                                <span className="text-white/30"> · </span>
-                                Software
-                                <span className="text-white/30"> · </span>
-                                Data
-                            </h2>
-                        </motion.div>
+          <p className="max-w-xl text-lg font-light leading-relaxed text-muted-foreground md:text-xl">
+            Software developer at <span className="font-medium text-white/80">SNIST</span>, Hyderabad.
+            I ship <span className="text-glow font-semibold text-primary">AI features</span>,{" "}
+            <span className="font-medium text-white/80">apps and APIs</span>, and{" "}
+            <span className="font-medium text-white/80">data systems</span> people can actually use.
+          </p>
 
-                        <motion.div
-                            custom={2}
-                            variants={textReveal}
-                            className="pt-4"
-                        >
-                            <p className="text-muted-foreground text-lg md:text-xl max-w-xl leading-relaxed font-light">
-                                Software developer at <span className="text-white/80 font-medium">SNIST</span>, Hyderabad.
-                                I ship <span className="text-glow font-semibold text-primary">AI features</span>,{" "}
-                                <span className="text-white/80 font-medium">apps and APIs</span>, and{" "}
-                                <span className="text-white/80 font-medium">data systems</span> people can actually use.
-                            </p>
-                        </motion.div>
-                    </div>
-
-                    <motion.div
-                        custom={3}
-                        variants={textReveal}
-                        className="flex flex-col items-center gap-5 pt-1 lg:items-start"
-                    >
-                        <div
-                            className="flex flex-wrap items-center justify-center gap-2.5 sm:gap-3 lg:justify-start"
-                            role="list"
-                            aria-label="Social and contact links"
-                        >
-                            {heroSocialLinks.map(({ href, label, Icon }) => (
-                                <a
-                                    key={label}
-                                    href={href}
-                                    target="_blank"
-                                    rel="noopener noreferrer"
-                                    role="listitem"
-                                    aria-label={label}
-                                    className="flex h-11 w-11 items-center justify-center rounded-xl border border-white/10 bg-white/[0.04] text-primary/90 shadow-sm backdrop-blur-sm transition-all duration-300 hover:scale-[1.05] hover:border-primary/40 hover:bg-primary/10 hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-background sm:h-12 sm:w-12 sm:rounded-2xl"
-                                >
-                                    <Icon className="h-[1.15rem] w-[1.15rem] sm:h-5 sm:w-5" aria-hidden />
-                                </a>
-                            ))}
-                        </div>
-
-                        <div className="flex w-full max-w-xl flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center sm:justify-center lg:justify-start">
-                            <button
-                                type="button"
-                                onClick={() => scrollTo("contact")}
-                                className="inline-flex w-full items-center justify-center gap-2 rounded-full border-2 border-primary/35 bg-transparent px-8 py-4 text-xs font-bold uppercase tracking-[0.2em] text-white shadow-[0_0_24px_-8px_rgba(168,85,247,0.35)] transition-all duration-300 hover:border-primary/60 hover:bg-primary/10 hover:shadow-[0_0_32px_-6px_rgba(168,85,247,0.45)] focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-background active:scale-[0.98] sm:w-auto sm:min-w-[12rem]"
-                            >
-                                <User className="h-4 w-4 text-primary" aria-hidden />
-                                Contact me
-                            </button>
-                            <button
-                                type="button"
-                                onClick={openResumePreviewAndDownload}
-                                aria-label="Open resume on Google Drive (preview) and start download"
-                                className="inline-flex w-full items-center justify-center gap-2 rounded-full bg-gradient-to-r from-primary via-primary to-violet-600 px-8 py-4 text-xs font-bold uppercase tracking-[0.2em] text-primary-foreground shadow-[0_12px_40px_-12px_rgba(168,85,247,0.55)] transition-all duration-300 hover:brightness-110 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-background active:scale-[0.98] sm:w-auto sm:min-w-[12rem]"
-                            >
-                                Get resume
-                                <Download className="h-4 w-4 opacity-90" aria-hidden />
-                            </button>
-                        </div>
-                    </motion.div>
-                </motion.div>
-
-                {/* Right Side: Visual Centerpiece */}
-                <motion.div
-                    initial={{ opacity: 0, x: 100, filter: "blur(20px)" }}
-                    animate={{ opacity: 1, x: 0, filter: "blur(0px)" }}
-                    transition={{ duration: 1.2, ease: [0.22, 1, 0.36, 1] }}
-                    className="relative flex justify-center lg:justify-center order-1 lg:order-2"
-                >
-                    <div className="relative w-[300px] h-[400px] md:w-[450px] md:h-[600px] group cursor-pointer">
-                        {/* Interactive Frame */}
-                        <motion.div
-                            animate={
-                                reduceMotion
-                                    ? { rotateY: 0, rotateX: 0, y: 0 }
-                                    : {
-                                          rotateY: [-5, 5, -5],
-                                          rotateX: [2, -2, 2],
-                                          y: [0, -20, 0],
-                                      }
-                            }
-                            transition={
-                                reduceMotion
-                                    ? { duration: 0 }
-                                    : {
-                                          duration: 8,
-                                          repeat: Infinity,
-                                          ease: "easeInOut",
-                                      }
-                            }
-                            className="relative w-full h-full rounded-[3rem] overflow-hidden border border-white/20 glass shadow-2xl z-10"
-                        >
-                            <motion.div
-                                initial={{ filter: "grayscale(1) contrast(1.2)" }}
-                                whileHover={{ filter: "grayscale(0) contrast(1)" }}
-                                transition={{ duration: 0.8 }}
-                                className="w-full h-full relative"
-                            >
-                                <Image
-                                    src="/hero-portrait.webp"
-                                    alt="Sneha Uppula — portrait"
-                                    fill
-                                    priority
-                                    quality={85}
-                                    sizes="(max-width: 768px) 300px, 450px"
-                                    className="object-cover object-top transition-transform duration-1000"
-                                />
-                                {/* Detail Overlay */}
-                                <div className="absolute inset-0 bg-gradient-to-t from-background/40 to-transparent" />
-
-                                {/* Scanline Effect */}
-                                <div className="scanline" />
-                            </motion.div>
-                        </motion.div>
-
-
-
-                        {/* Ambient Glows */}
-                        <div className="absolute -inset-10 bg-primary/30 blur-[120px] rounded-full -z-20 opacity-40 group-hover:opacity-60 transition-opacity" />
-
-                        {/* Floating Tech Badges */}
-                        <div className="absolute -bottom-5 -left-10 glass p-4 rounded-2xl flex gap-3 items-center z-20 shadow-xl border-white/10 hidden md:flex animate-bounce-slow">
-                            <div className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
-                            <span className="text-[10px] font-mono tracking-widest text-white/80 uppercase tracking-[0.2em]">Neural Mesh v4 Active</span>
-                        </div>
-                    </div>
-                </motion.div>
+          <div className="flex flex-col items-center gap-4 pt-1 sm:items-start">
+            <div
+              className="flex flex-wrap items-center justify-center gap-2 sm:gap-2.5 md:gap-3 lg:justify-start"
+              role="list"
+              aria-label="Social and contact links"
+            >
+              {heroSocialLinks.map(({ href, label, icon }) => (
+                <Magnetic key={label}>
+                  <a
+                    href={href}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    role="listitem"
+                    aria-label={label}
+                    className="flex size-11 items-center justify-center rounded-xl border border-white/10 bg-white/[0.04] text-primary/90 shadow-sm backdrop-blur-sm transition-colors hover:border-primary/40 hover:bg-primary/10 hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary sm:size-12 sm:rounded-2xl md:size-[3.25rem]"
+                  >
+                    <HoverIcon name={icon} size={20} />
+                  </a>
+                </Magnetic>
+              ))}
             </div>
 
-            {/* Cinematic Scroll Indicator */}
-            <motion.div
-                initial={{ opacity: 0 }}
-                animate={{ opacity: 1 }}
-                transition={{ delay: 2, duration: 1 }}
-                className="absolute bottom-6 left-1/2 flex -translate-x-1/2 flex-col items-center gap-3"
-            >
-                <div className="h-12 w-px bg-gradient-to-b from-transparent via-primary/50 to-transparent" />
-                <motion.div
-                    animate={reduceMotion ? { y: 0 } : { y: [0, 5, 0] }}
-                    transition={
-                        reduceMotion
-                            ? { duration: 0 }
-                            : { duration: 1.5, repeat: Infinity }
-                    }
-                    className="flex flex-col items-center gap-1.5"
+            <div className="flex w-full max-w-xl flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center sm:justify-center lg:justify-start">
+              <Magnetic className="w-full sm:w-auto">
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="lg"
+                  onClick={() => scrollTo("contact")}
+                  className="h-12 w-full rounded-full border-2 border-primary/35 bg-transparent px-8 text-xs font-bold uppercase tracking-[0.2em] text-white hover:bg-primary/10 sm:min-w-[12rem] sm:w-auto"
                 >
-                    <span className="text-[9px] uppercase tracking-[0.6em] text-muted-foreground">Scroll</span>
-                    <LucideMousePointer2 className="w-4 h-4 text-primary" />
-                </motion.div>
+                  <HoverIcon name="user" size={16} />
+                  Contact me
+                </Button>
+              </Magnetic>
+              <Magnetic className="w-full sm:w-auto">
+                <Button
+                  asChild
+                  size="lg"
+                  className="h-12 w-full rounded-full bg-gradient-to-r from-primary via-primary to-violet-600 px-8 text-xs font-bold uppercase tracking-[0.2em] text-primary-foreground shadow-[0_12px_40px_-12px_rgba(168,85,247,0.55)] hover:brightness-110 sm:min-w-[12rem] sm:w-auto"
+                >
+                  <a
+                    href={RESUME_HREF}
+                    download="Sneha-Uppula-Resume.pdf"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label="Download Sneha Uppula resume (PDF)"
+                    onClick={() => toast.success("Resume downloading.")}
+                  >
+                    Get resume
+                    <HoverIcon name="download" size={16} />
+                  </a>
+                </Button>
+              </Magnetic>
+            </div>
+          </div>
+        </motion.div>
+
+        <motion.div
+          initial={{ opacity: 0, x: 48 }}
+          animate={{ opacity: 1, x: 0 }}
+          transition={springSoft}
+          style={{ x: springX, y: springY }}
+          className="relative order-2 flex justify-center lg:order-2"
+        >
+          <div className="group relative h-[220px] w-[165px] cursor-pointer sm:h-[280px] sm:w-[210px] md:h-[360px] md:w-[270px] lg:h-[600px] lg:w-[450px]">
+            <motion.div
+              animate={
+                reduceMotion
+                  ? { rotateY: 0, rotateX: 0, y: 0 }
+                  : {
+                      rotateY: [-5, 5, -5],
+                      rotateX: [2, -2, 2],
+                      y: [0, -20, 0],
+                    }
+              }
+              transition={
+                reduceMotion
+                  ? { duration: 0 }
+                  : { duration: 8, repeat: Infinity, ease: "easeInOut" }
+              }
+              className="relative z-10 h-full w-full overflow-hidden rounded-[2rem] border border-white/20 glass shadow-2xl sm:rounded-[2.5rem] md:rounded-[3rem]"
+            >
+              <motion.div
+                initial={{ filter: "grayscale(1) contrast(1.2)" }}
+                whileHover={{ filter: "grayscale(0) contrast(1)" }}
+                transition={{ duration: 0.8 }}
+                className="relative h-full w-full"
+              >
+                <Image
+                  src="/hero-portrait.webp"
+                  alt="Sneha Uppula — portrait"
+                  fill
+                  priority
+                  quality={85}
+                  sizes="(max-width: 640px) 230px, (max-width: 768px) 285px, (max-width: 1024px) 380px, 450px"
+                  className="object-cover object-top transition-transform duration-1000"
+                />
+                <div className="absolute inset-0 bg-gradient-to-t from-background/40 to-transparent" />
+                <div className="scanline" />
+              </motion.div>
             </motion.div>
-        </div>
-    );
+
+            <div className="absolute -inset-10 -z-20 rounded-full bg-primary/30 opacity-40 blur-[120px] transition-opacity group-hover:opacity-60" />
+
+            <div className="absolute -bottom-4 -left-6 z-20 hidden items-center gap-3 rounded-2xl border-white/10 p-3 glass shadow-xl sm:-left-8 md:-bottom-5 md:-left-10 md:flex md:p-4 animate-bounce-slow">
+              <div className="h-2 w-2 rounded-full bg-emerald-500 animate-pulse" />
+              <span className="font-mono text-[10px] uppercase tracking-[0.2em] text-white/80">
+                Neural Mesh v4 Active
+              </span>
+            </div>
+          </div>
+        </motion.div>
+      </div>
+
+      <motion.div
+        initial={{ opacity: 0 }}
+        animate={{ opacity: 1 }}
+        transition={{ delay: 1.4, duration: 0.8 }}
+        className="absolute bottom-[5.5rem] left-1/2 flex -translate-x-1/2 flex-col items-center gap-3 sm:bottom-24 lg:bottom-6"
+      >
+        <div className="h-10 w-px bg-gradient-to-b from-transparent via-primary/50 to-transparent md:h-12" />
+        <motion.div
+          animate={reduceMotion ? { y: 0 } : { y: [0, 5, 0] }}
+          transition={reduceMotion ? { duration: 0 } : { duration: 1.5, repeat: Infinity }}
+          className="flex flex-col items-center gap-1.5"
+        >
+          <span className="text-[9px] uppercase tracking-[0.6em] text-muted-foreground">Scroll</span>
+          <HoverIcon name="sparkles" size={16} />
+        </motion.div>
+      </motion.div>
+    </div>
+  );
 }

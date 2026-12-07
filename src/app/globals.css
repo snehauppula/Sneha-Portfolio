@@ -58,6 +58,7 @@
 
   html {
     scroll-behavior: smooth;
+    interpolate-size: allow-keywords;
   }
 
   /* Lenis root: avoid double viewport height / layout hitch with smooth scroll */
@@ -282,4 +283,125 @@
     box-shadow: 0 0 20px rgba(168, 85, 247, 0.3), inset 0 0 15px rgba(168, 85, 247, 0.1);
   }
 
+  .font-inter {
+    font-family: var(--font-inter), ui-sans-serif, sans-serif;
+  }
+
+  .type-caption {
+    font-family: var(--font-mono), ui-monospace, monospace;
+    font-size: 0.625rem;
+    line-height: 1.4;
+    font-weight: 500;
+    letter-spacing: 0.28em;
+  }
+
+  .type-body {
+    font-family: var(--font-inter), ui-sans-serif, sans-serif;
+    font-size: 1.125rem;
+    line-height: 1.625;
+    font-weight: 300;
+  }
+
+  .type-display {
+    font-family: var(--font-syne), ui-sans-serif, sans-serif;
+    font-size: 2.25rem;
+    line-height: 0.95;
+    font-weight: 900;
+    letter-spacing: -0.05em;
+  }
+
+  @media (min-width: 768px) {
+    .type-caption {
+      font-size: 0.6875rem;
+    }
+
+    .type-body {
+      font-size: 1.25rem;
+    }
+
+    .type-display {
+      font-size: 3.75rem;
+    }
+  }
+
+  @media (min-width: 1024px) {
+    .type-caption {
+      font-size: 0.75rem;
+    }
+
+    .type-body {
+      font-size: 1.25rem;
+    }
+
+    .type-display {
+      font-size: 4.5rem;
+    }
+  }
+
+  .section-shell {
+    @apply px-4 py-10 sm:px-6 sm:py-12 md:px-8 md:py-14 lg:px-[6vw] lg:py-16;
+  }
+
+  .reveal-in {
+    opacity: 1;
+    transform: none;
+    transition:
+      opacity 480ms cubic-bezier(0.22, 1, 0.36, 1),
+      transform 480ms cubic-bezier(0.22, 1, 0.36, 1),
+      display 480ms allow-discrete;
+  }
+
+  @starting-style {
+    .reveal-in {
+      opacity: 0;
+      transform: translateY(14px);
+    }
+  }
+
+  [data-slot="tooltip-content"] {
+    transition:
+      opacity 220ms ease,
+      transform 220ms ease,
+      display 220ms allow-discrete,
+      overlay 220ms allow-discrete;
+  }
+
+  @starting-style {
+    [data-slot="tooltip-content"] {
+      opacity: 0;
+      transform: translateY(6px) scale(0.96);
+    }
+  }
+
+  .dock-enter {
+    opacity: 1;
+    transform: translateY(0);
+    transition:
+      opacity 420ms cubic-bezier(0.22, 1, 0.36, 1),
+      transform 420ms cubic-bezier(0.22, 1, 0.36, 1),
+      display 420ms allow-discrete;
+  }
+
+  @starting-style {
+    .dock-enter {
+      opacity: 0;
+      transform: translateY(18px);
+    }
+  }
+
+  .toast-enter {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+    transition:
+      opacity 320ms ease,
+      transform 320ms ease,
+      display 320ms allow-discrete;
+  }
+
+  @starting-style {
+    .toast-enter {
+      opacity: 0;
+      transform: translateY(-8px) scale(0.98);
+    }
+  }
 }

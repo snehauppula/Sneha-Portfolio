@@ -37,6 +37,13 @@ export const projectsByCategory: Record<CategorySlug, Project[]> = {
       demo: "https://decisionx-mu.vercel.app",
     },
     {
+      title: "HireQuery",
+      description:
+        "AI resume screening with RAG: index a resume collection, then ask questions in plain language. Every answer is a ranked shortlist with quotes verified against the resume text, plus follow-ups to compare candidates.",
+      tech: ["Next.js", "FastAPI", "RAG", "Chroma", "Groq"],
+      github: "https://github.com/snehauppula/HireQuery",
+    },
+    {
       title: "RAG PDF Assistant",
       description:
         "Retrieval-augmented generation over PDFs: ingest, embed, store in Chroma, and answer with Groq. Modular Python pipeline with CLI, tests, source citations, and a Streamlit demo UI.",

@@ -1,7 +1,11 @@
 "use client";
 
-import { ReactLenis } from "lenis/react";
-import { ReactNode } from "react";
+import { ReactLenis, useLenis } from "lenis/react";
+import { ReactNode, useEffect } from "react";
+import gsap from "gsap";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
+
+gsap.registerPlugin(ScrollTrigger);
 
 /** Lenis default-style expo-out — explicit for consistent anchor + wheel feel */
 const easeOutExpo = (t: number) => Math.min(1, 1.001 - Math.pow(2, -10 * t));
@@ -15,6 +19,25 @@ export const lenisAnchorScrollOpts = {
   duration: 1.2,
   easing: easeOutExpo,
 } as const;
+
+function LenisGsapBridge() {
+  const lenis = useLenis();
+
+  useEffect(() => {
+    if (!lenis) return;
+    const onScroll = () => ScrollTrigger.update();
+    lenis.on("scroll", onScroll);
+    const onRefresh = () => lenis.resize();
+    ScrollTrigger.addEventListener("refresh", onRefresh);
+    ScrollTrigger.refresh();
+    return () => {
+      lenis.off("scroll", onScroll);
+      ScrollTrigger.removeEventListener("refresh", onRefresh);
+    };
+  }, [lenis]);
+
+  return null;
+}
 
 export function SmoothScroll({ children }: { children: ReactNode }) {
   return (
@@ -32,6 +55,7 @@ export function SmoothScroll({ children }: { children: ReactNode }) {
         stopInertiaOnNavigate: true,
       }}
     >
+      <LenisGsapBridge />
       {children}
     </ReactLenis>
   );

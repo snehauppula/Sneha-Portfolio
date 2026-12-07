@@ -7,6 +7,8 @@ import { BrandLogo } from "@/components/ui/brand-logo";
 import { LoadingScreen } from "@/components/ui/loading-screen";
 import { NeuralNavigator } from "@/components/ui/neural-navigator";
 import { HeroBackground } from "@/components/hero/hero-background-loader";
+import { TooltipProvider } from "@/components/ui/tooltip";
+import { Toaster } from "@/components/ui/sonner";
 
 const syne = Syne({
   variable: "--font-syne",
@@ -42,23 +44,27 @@ export default function RootLayout({
       <body
         className={`${syne.variable} ${inter.variable} ${mono.variable} antialiased font-inter`}
       >
-        <a
-          href="#main-content"
-          className="skip-link"
-        >
-          Skip to main content
-        </a>
-        <LoadingScreen />
-        <BrandLogo />
-        <NeuralNavigator />
-        <HeroBackground />
-        <div className="noise" />
-        <CustomCursor />
-        <SmoothScroll>
-          <main id="main-content" className="relative min-h-screen" tabIndex={-1}>
-            {children}
-          </main>
-        </SmoothScroll>
+        <TooltipProvider delayDuration={180}>
+          <a href="#main-content" className="skip-link">
+            Skip to main content
+          </a>
+          <LoadingScreen />
+          <BrandLogo />
+          <HeroBackground />
+          <div className="noise" />
+          <CustomCursor />
+          <SmoothScroll>
+            <NeuralNavigator />
+            <main
+              id="main-content"
+              className="relative min-h-screen pb-[5.75rem] md:pb-[6.25rem] lg:pb-0"
+              tabIndex={-1}
+            >
+              {children}
+            </main>
+          </SmoothScroll>
+          <Toaster />
+        </TooltipProvider>
       </body>
     </html>
   );
