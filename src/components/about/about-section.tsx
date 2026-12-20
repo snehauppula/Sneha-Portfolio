@@ -107,7 +107,7 @@ export function AboutSection() {
 
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-1 lg:gap-6">
             {[
-              { label: "Academic CGPA", value: "9.64", desc: "B.Tech AI & ML — SNIST" },
+              { label: "Academic CGPA", value: "9.5", desc: "B.Tech AI & ML — SNIST" },
               { label: "Recognition", value: "Finalist", desc: "AI Hack Day — Tech Mahindra" },
             ].map((stat) => (
               <TiltCard key={stat.label}>
