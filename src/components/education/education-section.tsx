@@ -19,7 +19,7 @@ const records: EducationRecord[] = [
     level: "B.Tech – CSE (AI & ML)",
     org: "Sreenidhi Institute of Science and Technology (SNIST)",
     date: "2023 — Present",
-    grade: "9.64 CGPA",
+    grade: "9.5 CGPA",
     details: ["Artificial Intelligence", "Software engineering", "Machine Learning", "Data structures"],
   },
   {
